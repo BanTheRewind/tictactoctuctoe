@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Tic Tac Toc Tuc Toe</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="bg-black text-white overflow-hidden">
+  <div id="app" class="min-h-screen flex flex-col items-center justify-center p-4">
+    <!-- Player Selection Screen -->
+    <div id="playerSelect" class="flex flex-col items-center gap-8">
+      <h1 class="text-4xl md:text-6xl font-bold tracking-wider game-title">TIC TAC TOC TUC TOE</h1>
+      <div class="flex flex-col gap-4">
+        <p class="text-xl md:text-2xl text-center">HOW MANY HUMAN PLAYERS?</p>
+        <div class="grid grid-cols-2 gap-4">
+          <button class="player-btn" data-players="1">1</button>
+          <button class="player-btn" data-players="2">2</button>
+          <button class="player-btn" data-players="3">3</button>
+          <button class="player-btn" data-players="4">4</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="hidden flex-col items-center gap-4 md:gap-8 w-full max-w-2xl">
+      <h1 class="text-2xl md:text-4xl font-bold tracking-wider">TIC TAC TOC TUC TOE</h1>
+      
+      <div id="currentPlayer" class="text-xl md:text-2xl"></div>
+      
+      <div id="board" class="grid grid-cols-5 gap-2 md:gap-3 w-full aspect-square max-w-[90vmin]">
+        <!-- 25 cells will be generated here -->
+      </div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryScreen" class="hidden fixed inset-0 flex flex-col items-center justify-center z-50">
+      <canvas id="fireworks" class="absolute inset-0 w-full h-full"></canvas>
+      <div class="relative z-10 flex flex-col items-center gap-8">
+        <div id="victoryText" class="text-4xl md:text-6xl lg:text-8xl font-bold tracking-wider text-center px-4">
+          SUCK IT, LOSERS!!!
+        </div>
+        <button id="newGameBtn" class="player-btn mt-8">NEW GAME</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  body {
+    font-family: 'Courier New', monospace;
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  .game-title {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+  }
+
+  .player-btn {
+    @apply bg-transparent border-2 border-white text-white px-8 py-4 text-2xl md:text-3xl font-bold;
+    @apply hover:bg-white hover:text-black transition-colors duration-150;
+    @apply active:scale-95;
+    min-width: 100px;
+  }
+
+  .cell {
+    @apply bg-transparent border-2 border-white;
+    @apply hover:bg-white hover:bg-opacity-10;
+    @apply active:scale-95;
+    @apply transition-all duration-150;
+    @apply flex items-center justify-center;
+    @apply text-4xl md:text-5xl lg:text-6xl font-bold;
+    aspect-ratio: 1;
+    cursor: pointer;
+  }
+
+  .cell.occupied {
+    @apply hover:bg-transparent cursor-not-allowed;
+  }
+
+  .cell.explode {
+    animation: explode 0.5s ease-out forwards;
+  }
+
+  @keyframes explode {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.5);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(0);
+      opacity: 0;
+    }
+  }
+
+  .symbol-x {
+    color: #00ff00;
+  }
+
+  .symbol-o {
+    color: #ff00ff;
+  }
+
+  .symbol-heart {
+    color: #ff0000;
+  }
+
+  .symbol-star {
+    color: #ffff00;
+  }
+}
