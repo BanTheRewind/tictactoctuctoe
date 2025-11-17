@@ -360,9 +360,13 @@ function showVictory() {
   // Show victory screen
   setTimeout(() => {
     const victoryScreen = document.getElementById('victoryScreen')!;
+    const winnerText = document.getElementById('winnerText')!;
+    
+    winnerText.textContent = `PLAYER ${gameState.winner!.id} WINS!`;
     victoryScreen.classList.remove('hidden');
     
     gsap.from(victoryScreen, { opacity: 0, duration: 0.5 });
+    gsap.from('#winnerText', { scale: 0, rotation: 360, duration: 0.4, delay: 0.1 });
     gsap.from('#victoryText', { scale: 0, rotation: 360, duration: 0.5, delay: 0.2 });
     
     playSound('airhorn');
@@ -429,30 +433,8 @@ function startFireworks() {
 
 // Reset game
 function resetGame() {
-  const victoryScreen = document.getElementById('victoryScreen')!;
-  const gameScreen = document.getElementById('gameScreen')!;
-  const playerSelect = document.getElementById('playerSelect')!;
-  
-  gsap.to(victoryScreen, {
-    opacity: 0,
-    duration: 0.3,
-    onComplete: () => {
-      victoryScreen.classList.add('hidden');
-    },
-  });
-  
-  gsap.to(gameScreen, {
-    opacity: 0,
-    duration: 0.3,
-    onComplete: () => {
-      gameScreen.classList.add('hidden');
-      playerSelect.style.display = 'flex';
-      gsap.from(playerSelect, { opacity: 0, scale: 0.8, duration: 0.3 });
-    },
-  });
+  window.location.reload();
 }
-
-// Event listeners
 document.addEventListener('DOMContentLoaded', () => {
   // Player selection
   document.querySelectorAll('.player-btn').forEach(btn => {
