@@ -248,9 +248,9 @@ function aiTurn() {
   
   if (emptyCells.length === 0) return;
   
-  // Simple AI: Try to win, block opponent, or random
-  let move = findWinningMove();
-  if (move === -1) move = findBlockingMove();
+  // Aggressive AI: Block opponents first, then try to win, or random
+  let move = findBlockingMove();
+  if (move === -1) move = findWinningMove();
   if (move === -1) move = emptyCells[Math.floor(Math.random() * emptyCells.length)];
   
   makeMove(move);
@@ -277,12 +277,14 @@ function findWinningMove(): number {
 
 // Find blocking move
 function findBlockingMove(): number {
+  const currentPlayerId = gameState.players[gameState.currentPlayerIndex].id;
   const emptyCells = gameState.board
     .map((cell, index) => (cell === null ? index : -1))
     .filter(index => index !== -1);
   
+  // First priority: Block immediate wins (opponent has 2 in a row, needs 1 more)
   for (const opponent of gameState.players) {
-    if (opponent.id === gameState.players[gameState.currentPlayerIndex].id) continue;
+    if (opponent.id === currentPlayerId) continue;
     
     for (const cell of emptyCells) {
       gameState.board[cell] = opponent.symbol;
@@ -291,6 +293,87 @@ function findBlockingMove(): number {
         return cell;
       }
       gameState.board[cell] = null;
+    }
+  }
+  
+  // Second priority: Block consecutive pairs before they become threats
+  const lines = [
+    // Horizontal lines (rows)
+    [0, 1, 2, 3, 4],
+    [5, 6, 7, 8, 9],
+    [10, 11, 12, 13, 14],
+    [15, 16, 17, 18, 19],
+    [20, 21, 22, 23, 24],
+    // Vertical lines (columns)
+    [0, 5, 10, 15, 20],
+    [1, 6, 11, 16, 21],
+    [2, 7, 12, 17, 22],
+    [3, 8, 13, 18, 23],
+    [4, 9, 14, 19, 24],
+    // Diagonal lines (top-left to bottom-right)
+    [0, 6, 12, 18, 24],
+    [1, 7, 13, 19],
+    [5, 11, 17, 23],
+    [2, 8, 14],
+    [10, 16, 22],
+    // Diagonal lines (top-right to bottom-left)
+    [4, 8, 12, 16, 20],
+    [3, 7, 11, 15],
+    [9, 13, 17, 21],
+    [2, 6, 10],
+    [14, 18, 22],
+  ];
+  
+  for (const opponent of gameState.players) {
+    if (opponent.id === currentPlayerId) continue;
+    
+    // Check each line for consecutive pairs
+    for (const line of lines) {
+      for (let i = 0; i < line.length - 1; i++) {
+        const cell1 = line[i];
+        const cell2 = line[i + 1];
+        
+        // Found a consecutive pair of opponent symbols
+        if (gameState.board[cell1] === opponent.symbol && 
+            gameState.board[cell2] === opponent.symbol) {
+          
+          // Check cell before the pair
+          if (i > 0) {
+            const beforeCell = line[i - 1];
+            if (gameState.board[beforeCell] === null) {
+              return beforeCell;
+            }
+          }
+          
+          // Check cell after the pair
+          if (i + 2 < line.length) {
+            const afterCell = line[i + 2];
+            if (gameState.board[afterCell] === null) {
+              return afterCell;
+            }
+          }
+        }
+      }
+    }
+  }
+  
+  // Third priority: Block symbols separated by one empty cell (X_X pattern)
+  for (const opponent of gameState.players) {
+    if (opponent.id === currentPlayerId) continue;
+    
+    for (const line of lines) {
+      for (let i = 0; i < line.length - 2; i++) {
+        const cell1 = line[i];
+        const cell2 = line[i + 1];
+        const cell3 = line[i + 2];
+        
+        // Found pattern: opponent _ opponent
+        if (gameState.board[cell1] === opponent.symbol && 
+            gameState.board[cell2] === null &&
+            gameState.board[cell3] === opponent.symbol) {
+          return cell2;
+        }
+      }
     }
   }
   
@@ -343,6 +426,7 @@ function showDraw() {
   gsap.from(victoryText, { scale: 0, rotation: 360, duration: 0.5, delay: 0.2 });
   
   playSound('draw');
+  startFireworks();
 }
 
 // Show victory screen
