@@ -11,7 +11,7 @@ A four-player twist on the classic tic-tac-toe game! Battle it out on a 5x5 grid
 - **Retro Design**: Simple white-on-black aesthetic with thin lines
 - **Snappy Animations**: GSAP-powered transitions and effects
 - **Synthesized Sounds**: Web Audio API for dynamic sound effects
-- **Epic Victory**: Losing symbols explode, fireworks, airhorn, and "SUCK IT, LOSERS!!!"
+- **Epic Victory**: Losing symbols explode, fireworks, audio, and "SUCK IT, LOSERS!!!"
 - **Mobile Optimized**: Works on desktop but optimized for mobile and tablet
 
 ## Getting Started

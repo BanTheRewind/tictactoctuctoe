@@ -46,7 +46,7 @@ function initAudioContext() {
 }
 
 // Sound effects using Web Audio API
-function playSound(type: 'click' | 'win' | 'airhorn') {
+function playSound(type: 'click' | 'win' | 'victory' | 'draw') {
   initAudioContext();
   if (!audioContext) return;
 
@@ -75,10 +75,24 @@ function playSound(type: 'click' | 'win' | 'airhorn') {
       oscillator.start(now);
       oscillator.stop(now + 0.3);
       break;
-    case 'airhorn':
-      // Create multiple oscillators for richer airhorn sound
-      const freqs = [200, 250, 300, 350];
-      freqs.forEach((freq, i) => {
+    case 'victory':
+      const f0 = [200, 250, 300, 350];
+      f0.forEach((freq, i) => {
+        const osc = audioContext!.createOscillator();
+        const gain = audioContext!.createGain();
+        osc.connect(gain);
+        gain.connect(audioContext!.destination);
+        osc.frequency.setValueAtTime(freq, now);
+        osc.type = 'sawtooth';
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.8);
+        osc.start(now + i * 0.05);
+        osc.stop(now + 0.8);
+      });
+      break;
+    case 'draw':
+      const f1 = [350, 300, 250, 200];
+      f1.forEach((freq, i) => {
         const osc = audioContext!.createOscillator();
         const gain = audioContext!.createGain();
         osc.connect(gain);
@@ -203,7 +217,7 @@ function makeMove(index: number) {
   if (checkWinner()) {
     gameState.winner = currentPlayer;
     gameState.gameOver = true;
-    setTimeout(() => showVictory(), 500);
+    setTimeout(() => showVictory(), 650);
     return;
   }
   
@@ -323,14 +337,12 @@ function showDraw() {
   const victoryScreen = document.getElementById('victoryScreen')!;
   const victoryText = document.getElementById('victoryText')!;
   
-  victoryText.textContent = 'DRAW! EVERYONE LOSES!';
   victoryScreen.classList.remove('hidden');
   
   gsap.from(victoryScreen, { opacity: 0, duration: 0.5 });
   gsap.from(victoryText, { scale: 0, rotation: 360, duration: 0.5, delay: 0.2 });
   
-  playSound('airhorn');
-  startFireworks();
+  playSound('draw');
 }
 
 // Show victory screen
@@ -369,7 +381,7 @@ function showVictory() {
     gsap.from('#winnerText', { scale: 0, rotation: 360, duration: 0.4, delay: 0.1 });
     gsap.from('#victoryText', { scale: 0, rotation: 360, duration: 0.5, delay: 0.2 });
     
-    playSound('airhorn');
+    playSound('victory');
     startFireworks();
   }, 1000);
 }
