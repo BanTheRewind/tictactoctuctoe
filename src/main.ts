@@ -20,6 +20,7 @@ interface GameState {
   currentPlayerIndex: number;
   gameOver: boolean;
   winner: Player | null;
+  difficulty: 'normal' | 'hard';
 }
 
 // Constants
@@ -34,6 +35,7 @@ let gameState: GameState = {
   currentPlayerIndex: 0,
   gameOver: false,
   winner: null,
+  difficulty: 'hard',
 };
 
 // Audio Context for sound effects
@@ -109,7 +111,7 @@ function playSound(type: 'click' | 'win' | 'victory' | 'draw') {
 }
 
 // Initialize game
-function initGame(numHumans: number) {
+function initGame(numHumans: number, difficulty: 'normal' | 'hard' = 'hard') {
   initAudioContext();
   
   // Create players
@@ -121,6 +123,9 @@ function initGame(numHumans: number) {
     color: COLORS[i],
   }));
   
+  // Set difficulty
+  gameState.difficulty = difficulty;
+  
   // Randomly select starting player
   gameState.currentPlayerIndex = Math.floor(Math.random() * 4);
   
@@ -131,14 +136,17 @@ function initGame(numHumans: number) {
   
   // Show game screen
   const playerSelect = document.getElementById('playerSelect')!;
+  const difficultySelect = document.getElementById('difficultySelect')!;
   const gameScreen = document.getElementById('gameScreen')!;
   
-  gsap.to(playerSelect, {
+  const fromScreen = difficultySelect.style.display === 'flex' ? difficultySelect : playerSelect;
+  
+  gsap.to(fromScreen, {
     opacity: 0,
     scale: 0.8,
     duration: 0.3,
     onComplete: () => {
-      playerSelect.style.display = 'none';
+      fromScreen.style.display = 'none';
       gameScreen.style.display = 'flex';
       gsap.from(gameScreen, { opacity: 0, scale: 0.8, duration: 0.3 });
     },
@@ -358,20 +366,23 @@ function findBlockingMove(): number {
   }
   
   // Third priority: Block symbols separated by one empty cell (X_X pattern)
-  for (const opponent of gameState.players) {
-    if (opponent.id === currentPlayerId) continue;
-    
-    for (const line of lines) {
-      for (let i = 0; i < line.length - 2; i++) {
-        const cell1 = line[i];
-        const cell2 = line[i + 1];
-        const cell3 = line[i + 2];
-        
-        // Found pattern: opponent _ opponent
-        if (gameState.board[cell1] === opponent.symbol && 
-            gameState.board[cell2] === null &&
-            gameState.board[cell3] === opponent.symbol) {
-          return cell2;
+  // Only on hard difficulty
+  if (gameState.difficulty === 'hard') {
+    for (const opponent of gameState.players) {
+      if (opponent.id === currentPlayerId) continue;
+      
+      for (const line of lines) {
+        for (let i = 0; i < line.length - 2; i++) {
+          const cell1 = line[i];
+          const cell2 = line[i + 1];
+          const cell3 = line[i + 2];
+          
+          // Found pattern: opponent _ opponent
+          if (gameState.board[cell1] === opponent.symbol && 
+              gameState.board[cell2] === null &&
+              gameState.board[cell3] === opponent.symbol) {
+            return cell2;
+          }
         }
       }
     }
@@ -532,13 +543,47 @@ function resetGame() {
   window.location.reload();
 }
 document.addEventListener('DOMContentLoaded', () => {
+  let selectedNumPlayers = 4;
+  
   // Player selection
-  document.querySelectorAll('.player-btn').forEach(btn => {
+  const playerBtns = document.querySelectorAll('#playerSelect .player-btn');
+  playerBtns.forEach(btn => {
     btn.addEventListener('click', (e) => {
       const target = e.target as HTMLButtonElement;
       const numPlayers = parseInt(target.dataset.players || '4');
+      selectedNumPlayers = numPlayers;
       playSound('click');
-      initGame(numPlayers);
+      
+      // If 4 players, skip difficulty selection
+      if (numPlayers === 4) {
+        initGame(numPlayers, 'hard');
+      } else {
+        // Show difficulty selection screen
+        const playerSelect = document.getElementById('playerSelect')!;
+        const difficultySelect = document.getElementById('difficultySelect')!;
+        
+        gsap.to(playerSelect, {
+          opacity: 0,
+          scale: 0.8,
+          duration: 0.3,
+          onComplete: () => {
+            playerSelect.style.display = 'none';
+            difficultySelect.style.display = 'flex';
+            gsap.from(difficultySelect, { opacity: 0, scale: 0.8, duration: 0.3 });
+          },
+        });
+      }
+    });
+  });
+  
+  // Difficulty selection
+  const difficultyBtns = document.querySelectorAll('#difficultySelect .player-btn');
+  difficultyBtns.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const target = e.target as HTMLButtonElement;
+      const difficulty = target.dataset.difficulty as 'normal' | 'hard';
+      playSound('click');
+      initGame(selectedNumPlayers, difficulty);
     });
   });
   
