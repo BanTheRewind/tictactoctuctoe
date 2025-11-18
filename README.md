@@ -2,6 +2,8 @@
 
 A four-player twist on the classic tic-tac-toe game! Battle it out on a 5x5 grid with snappy animations, synthesized sound effects, and a retro aesthetic.
 
+Try it at [https://tictactoctuctoe.com](https://tictactoctuctoe.com)
+
 ## Features
 
 - **Four Players**: X, O, ♥, and ★
@@ -40,7 +42,7 @@ The built files will be in the `dist/` directory.
 
 ## How to Play
 
-1. Choose the number of human players (1-4)
+1. Choose the number of human players (1-4) and CPU difficulty
 2. A random player is selected to start
 3. Click/tap an empty space to place your symbol
 4. Get three of your symbols in a row to win
